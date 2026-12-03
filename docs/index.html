@@ -13,11 +13,9 @@ nav,footer,.game-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 a{color:#a8efcc;text-underline-offset:3px}
 button,.primary{font:inherit;background:#a8efcc;color:#122c22;border:0;border-radius:7px;padding:8px 13px;font-weight:700;text-decoration:none;cursor:pointer}
 :focus-visible{outline:2px solid #a8efcc;outline-offset:4px}
-.game{overflow:hidden;background:#182331;border:1px solid #31425a;border-radius:12px}
-iframe{display:block;width:100%;height:clamp(320px,68vh,760px);border:0;background:#101922}
-.game-bar{justify-content:space-between;padding:10px 14px}.game-bar span{color:#c7d5e1}
-.game:fullscreen{border:0;border-radius:0;display:flex;flex-direction:column}
-.game:fullscreen iframe{height:100%;flex:1;min-height:0}
+.game{background:linear-gradient(140deg,#223c4a,#182331 65%);border:1px solid #31425a;border-radius:12px;padding:clamp(30px,7vw,95px)}
+.game h2{font-size:clamp(26px,5vw,52px);letter-spacing:-.045em;margin:0 0 10px}
+.game p{color:#d5e3ed;margin:0 0 24px;max-width:540px}
 .setup{padding:16px 0;color:#c7d5e1}.setup p{margin:0}
 footer{border-top:1px solid #31425a;padding:16px 0 24px;font-size:14px}
 </style>
@@ -32,18 +30,16 @@ footer{border-top:1px solid #31425a;padding:16px 0 24px;font-size:14px}
 <a class="primary" href="http://127.0.0.1:8179/">Race AI ghost locally</a>
 </nav>
 </header>
-<section class="game" id="game" aria-label="Play PolyTrack">
-<div class="game-bar">
-<span>Play 3D PolyTrack</span>
-<nav aria-label="Game controls">
-<a href="https://www.kodub.com/apps/polytrack" target="_blank" rel="noopener">Open game in a new tab</a>
-<button id="fullscreen" type="button">Fullscreen</button>
+<section class="game" aria-labelledby="play-heading">
+<h2 id="play-heading">Race in 3D</h2>
+<p>Play the official game in your browser, or open the local race menu to drive against the trained AI ghost on any of the 17 official tracks.</p>
+<nav aria-label="Game launchers">
+<a class="primary" href="http://127.0.0.1:8179/">Race AI Ghost</a>
+<a href="https://www.kodub.com/apps/polytrack" target="_blank" rel="noopener">Play Official PolyTrack</a>
 </nav>
-</div>
-<iframe src="https://app-polytrack.kodub.com/0.6.3/" title="Official 3D PolyTrack game by Kodub" allow="fullscreen; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe>
 </section>
 <section class="setup">
-<p>The embedded game is Kodub’s browser version. For trained ghosts, use the <a href="http://127.0.0.1:8179/">local race menu</a> after completing the <a href="https://github.com/kendehecker/polytrack-ai#full-ghost-race-on-your-machine">local setup</a>.</p>
+<p>First time racing a ghost? <a href="https://github.com/kendehecker/polytrack-ai#full-ghost-race-on-your-machine">Set up the local game and model</a>.</p>
 </section>
 </main>
 <footer>
@@ -53,17 +49,6 @@ footer{border-top:1px solid #31425a;padding:16px 0 24px;font-size:14px}
 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Weights · CC BY-NC-SA 4.0</a>
 <a href="https://theaidigest.org/village">AI Village</a>
 </footer>
-<script>
-const fullscreen=document.getElementById('fullscreen');
-const game=document.getElementById('game');
-fullscreen.hidden=!document.fullscreenEnabled;
-fullscreen.addEventListener('click',async()=>{
-  if(document.fullscreenElement)await document.exitFullscreen();
-  else await game.requestFullscreen();
-});
-document.addEventListener('fullscreenchange',()=>{
-  fullscreen.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';
-});
-</script>
+
 </body>
 </html>
