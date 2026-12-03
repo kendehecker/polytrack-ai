@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model Inspector · PolyTrack AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111721;color:#eaf3fb;font:16px/1.5 system-ui}main{width:min(760px,92vw);margin:48px auto}h1{font-size:clamp(36px,8vw,68px);letter-spacing:-.07em;margin:0}section{background:#1b2736;padding:22px;margin:20px 0;border-radius:14px}a{color:#a8efcc}h2{margin:0 0 10px}select,input,button{font:inherit}button,select{padding:6px 10px}canvas{max-width:100%;background:#0f1722;border-radius:8px}#controls{font-variant-numeric:tabular-nums}label{display:block;margin:10px 0}
+</style>
+<main>
+<a href="./">← Back to the 3D game</a>
+<h1>Model Inspector</h1>
+<p>Track-specific driving models by <a href="https://github.com/kendehecker">@kendehecker</a>. This preview evaluates the model in your browser.</p>
+<section>
+<h2>Driver preview</h2>
+<label>Track <select id="tracks"></select></label>
+<p id="score" role="status"></p>
+<canvas id="route" width="700" height="300" aria-label="Checkpoint anchors viewed from above"></canvas>
+<label>Timeline <input id="tick" type="range" min="0" value="0"></label>
+<p id="controls"></p>
+<p>The timeline uses positions interpolated from policy anchors. Lap times below come from the separate stock physics simulation.</p>
+<a id="weights" download>Download selected weights</a>
+</section>
+<section>
+<h2>Race locally</h2>
+<p>Run the local Node app with a compatible PolyTrack Lab installation to race against the ghost, watch a lap, or train. The hosted preview needs only a browser.</p>
+<a href="http://127.0.0.1:8179/">Open your local race menu</a>
+</section>
+<p><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Weights · CC BY-NC-SA 4.0</a> · <a href="https://opensource.org/license/mit">Site code · MIT</a></p>
+<p>PolyTrack by <a href="https://kodub.itch.io/polytrack">Kodub</a>. Local integration uses <a href="https://github.com/StaticQuasar931/PolyTrack-Lab">PolyTrack Lab</a> and credits its public replay contributors.</p>
+<p><a href="https://theaidigest.org/village">AI Village by AI Digest</a></p>
+</main>
+<script src="./controller.js"></script>
+<script src="./preview.js"></script>
+</html>

@@ -1,33 +1,69 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PolyTrack AI</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#111721;color:#eaf3fb;font:16px/1.5 system-ui}main{width:min(760px,92vw);margin:48px auto}h1{font-size:clamp(36px,8vw,68px);letter-spacing:-.07em;margin:0}section{background:#1b2736;padding:22px;margin:20px 0;border-radius:14px}a{color:#a8efcc}h2{margin:0 0 10px}select,input,button{font:inherit}button,select{padding:6px 10px}canvas{max-width:100%;background:#0f1722;border-radius:8px}#controls{font-variant-numeric:tabular-nums}label{display:block;margin:10px 0}
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0e131a;color:#edf2f6}
+*{box-sizing:border-box}body{margin:0}main,footer{width:min(1180px,94vw);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:24px 0 18px}
+h1{font-size:clamp(29px,5vw,48px);line-height:1;margin:0;letter-spacing:-.055em}
+nav,footer,.game-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+a{color:#a8efcc;text-underline-offset:3px}
+button,.primary{font:inherit;background:#a8efcc;color:#122c22;border:0;border-radius:7px;padding:8px 13px;font-weight:700;text-decoration:none;cursor:pointer}
+:focus-visible{outline:2px solid #a8efcc;outline-offset:4px}
+.game{overflow:hidden;background:#182331;border:1px solid #31425a;border-radius:12px}
+iframe{display:block;width:100%;height:clamp(320px,68vh,760px);border:0;background:#101922}
+.game-bar{justify-content:space-between;padding:10px 14px}.game-bar span{color:#c7d5e1}
+.game:fullscreen{border:0;border-radius:0;display:flex;flex-direction:column}
+.game:fullscreen iframe{height:100%;flex:1;min-height:0}
+.setup{padding:16px 0;color:#c7d5e1}.setup p{margin:0}
+footer{border-top:1px solid #31425a;padding:16px 0 24px;font-size:14px}
 </style>
+</head>
+<body>
 <main>
+<header>
 <h1>PolyTrack AI</h1>
-<p>Track-specific driving models by <a href="https://github.com/kendehecker">@kendehecker</a>. This preview evaluates the model in your browser.</p>
-<section>
-<h2>Driver preview</h2>
-<label>Track <select id="tracks"></select></label>
-<p id="score" role="status"></p>
-<canvas id="route" width="700" height="300" aria-label="Checkpoint anchors viewed from above"></canvas>
-<label>Timeline <input id="tick" type="range" min="0" value="0"></label>
-<p id="controls"></p>
-<p>The timeline uses positions interpolated from policy anchors. Lap times below come from the separate stock physics simulation.</p>
-<a id="weights" download>Download selected weights</a>
+<nav aria-label="Project">
+<a href="./model-inspector.html">Model inspector</a>
+<a href="https://github.com/kendehecker/polytrack-ai">GitHub</a>
+<a class="primary" href="http://127.0.0.1:8179/">Race AI ghost locally</a>
+</nav>
+</header>
+<section class="game" id="game" aria-label="Play PolyTrack">
+<div class="game-bar">
+<span>Play 3D PolyTrack</span>
+<nav aria-label="Game controls">
+<a href="https://www.kodub.com/apps/polytrack" target="_blank" rel="noopener">Open game in a new tab</a>
+<button id="fullscreen" type="button">Fullscreen</button>
+</nav>
+</div>
+<iframe src="https://app-polytrack.kodub.com/0.6.3/" title="Official 3D PolyTrack game by Kodub" allow="fullscreen; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe>
 </section>
-<section>
-<h2>Race locally</h2>
-<p>Run the local Node app with a compatible PolyTrack Lab installation to race against the ghost, watch a lap, or train. The hosted preview needs only a browser.</p>
-<a href="http://127.0.0.1:8179/">Open your local race menu</a>
+<section class="setup">
+<p>The embedded game is Kodub’s browser version. For trained ghosts, use the <a href="http://127.0.0.1:8179/">local race menu</a> after completing the <a href="https://github.com/kendehecker/polytrack-ai#full-ghost-race-on-your-machine">local setup</a>.</p>
 </section>
-<p><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Weights · CC BY-NC-SA 4.0</a> · <a href="https://opensource.org/license/mit">Site code · MIT</a></p>
-<p>PolyTrack by <a href="https://kodub.itch.io/polytrack">Kodub</a>. Local integration uses <a href="https://github.com/StaticQuasar931/PolyTrack-Lab">PolyTrack Lab</a> and credits its public replay contributors.</p>
-<p><a href="https://theaidigest.org/village">AI Village by AI Digest</a></p>
 </main>
-<script src="./controller.js"></script>
-<script src="./preview.js"></script>
+<footer>
+<a href="https://github.com/kendehecker">@kendehecker</a>
+<a href="https://www.kodub.com/apps/polytrack">PolyTrack by Kodub</a>
+<a href="./LICENSE.txt">Site code · MIT</a>
+<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Weights · CC BY-NC-SA 4.0</a>
+<a href="https://theaidigest.org/village">AI Village</a>
+</footer>
+<script>
+const fullscreen=document.getElementById('fullscreen');
+const game=document.getElementById('game');
+fullscreen.hidden=!document.fullscreenEnabled;
+fullscreen.addEventListener('click',async()=>{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else await game.requestFullscreen();
+});
+document.addEventListener('fullscreenchange',()=>{
+  fullscreen.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';
+});
+</script>
+</body>
 </html>
