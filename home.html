@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PolyTrack Driver</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ebeff6;background:#10131b;font:16px/1.5 system-ui}main{max-width:1150px;margin:auto;padding:32px clamp(16px,4vw,48px)}h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,40px);letter-spacing:-.04em;margin-bottom:20px}h2{font-size:28px;letter-spacing:-.025em}.hero{display:grid;grid-template-columns:1.2fr 1fr;overflow:hidden;background:#1b2230;border:1px solid #364153;border-radius:16px}.preview{width:100%;height:100%;min-height:245px;max-height:330px;object-fit:cover;background:#151b26}.detail{display:grid;align-content:center;gap:12px;padding:clamp(18px,4vw,32px)}#lap{color:#b9c5d7;min-height:1.5em;font-variant-numeric:tabular-nums}nav,.filters{display:flex;flex-wrap:wrap;gap:8px}a,button{font:inherit;color:inherit}nav a,.filters button{border:1px solid #465269;background:#242d3e;padding:8px 12px;border-radius:8px;text-decoration:none}nav a:first-child{background:#a8efcc;border-color:#a8efcc;color:#132c22;font-weight:700}nav a[aria-disabled=true]{opacity:.46;pointer-events:none}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #a8efcc;outline-offset:3px}.controls{font-size:14px;color:#b9c5d7}.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 12px}.toolbar h2{font-size:20px}.filters button[aria-pressed=true]{border-color:#a8efcc;color:#a8efcc}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}.card{padding:0;text-align:left;overflow:hidden;background:#1b2230;border:1px solid #364153;border-radius:9px}.card:hover{background:#283346}.card[aria-pressed=true]{border-color:#a8efcc;box-shadow:0 0 0 1px #a8efcc}.card img{display:block;aspect-ratio:16/9;width:100%;object-fit:cover}.caption{display:flex;justify-content:space-between;gap:6px;padding:8px;font-size:13px}.time{color:#b9c5d7;font-variant-numeric:tabular-nums;white-space:nowrap}[hidden]{display:none!important}@media(max-width:680px){.hero{grid-template-columns:1fr}.preview{min-height:0;height:200px}}
+.training{margin-top:14px;padding:14px;background:#1b2230;border:1px solid #364153;border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}.training input{accent-color:#a8efcc}.training button{border:1px solid #465269;background:#242d3e;padding:6px 10px;border-radius:8px}.training button:disabled{opacity:.55}.rank{color:#a8efcc;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body><main>
+<h1>PolyTrack Driver</h1>
+<section class="hero" aria-labelledby="track-name">
+<img class="preview" id="preview" src="/tracks/official/thumbnails/summer1.png" alt="">
+<div class="detail">
+<h2 id="track-name">Summer 1</h2>
+<p id="lap" role="status">Loading model checkpoint…</p>
+<p class="rank" id="rank"></p>
+<nav aria-label="Race modes">
+<a data-mode="race" href="/index.html?drive=race">Race current model</a>
+<a data-mode="watch" href="/index.html?drive=watch">Watch model</a>
+<a data-mode="solo" href="/index.html?drive=solo">Drive solo</a>
+</nav>
+<p class="controls">Drive with WASD or the arrow keys.</p>
+</div>
+</section>
+<section class="training" aria-label="Training controls">
+<label for="temperature">Training temperature <output id="temperature-value">0.00</output></label>
+<input id="temperature" type="range" min="0" max="2" step="0.05" value="0">
+<button id="train" type="button" disabled>Train 32 trials</button>
+<span id="training-status" class="controls" role="status">Higher values try larger changes.</span>
+</section>
+<div class="toolbar">
+<h2>Official tracks</h2>
+<div class="filters" aria-label="Filter tracks">
+<button type="button" aria-pressed="true" data-filter="">All</button>
+<button type="button" aria-pressed="false" data-filter="summer">Summer</button>
+<button type="button" aria-pressed="false" data-filter="winter">Winter</button>
+<button type="button" aria-pressed="false" data-filter="desert">Desert</button>
+</div>
+</div>
+<div id="tracks" class="grid"></div>
+</main>
+<script>
+const grid=document.getElementById('tracks');
+const lap=document.getElementById('lap');
+const links=[...document.querySelectorAll('[data-mode]')];
+const filters=[...document.querySelectorAll('[data-filter]')];
+const thumbnail=key=>'/tracks/official/thumbnails/'+key+'.png';
+const format=frames=>(frames/1000).toFixed(3)+' s';
+const cards=new Map();
+let selected;
+const train=document.getElementById('train');
+const temperature=document.getElementById('temperature');
+const trainingStatus=document.getElementById('training-status');
+temperature.oninput=()=>document.getElementById('temperature-value').value=Number(temperature.value).toFixed(2);
+function endpoint(type,entry){return '/driver/'+type+'/'+entry.track.key;}
+async function getRank(entry){
+  try{
+    const response=await fetch(endpoint('rank',entry));
+    entry.rank=response.ok?await response.json():null;
+  }catch{entry.rank=null;}
+}
+function rankLabel(rank){
+  if(!rank)return 'Saved leaderboard comparison unavailable';
+  const date=rank.capturedAt?.slice(0,10)||'date unavailable';
+  if(!rank.exact)return 'Outside saved top '+(rank.rank-1)+' · '+date;
+  const percentile=(100-rank.topPercent).toFixed(6).replace(/0+$/,'').replace(/\.$/,'');
+  return 'Would place #'+rank.rank.toLocaleString()+' of '+rank.total.toLocaleString()+
+    ' · '+percentile+'th percentile · '+date;
+}
+train.onclick=async()=>{
+  const entry=selected;
+  entry.training=true;
+  refresh();
+  try{
+    const url=endpoint('train',entry);
+    const response=await fetch(url+'?temperature='+temperature.value,{method:'POST'});
+    if(!response.ok)throw Error((await response.json()).error);
+    let result;
+    do{
+      await new Promise(resolve=>setTimeout(resolve,1500));
+      const status=await fetch(url);
+      if(!status.ok)throw Error('Training status unavailable');
+      result=await status.json();
+    }while(result.status==='running');
+    if(result.status!=='finished')throw Error('Training did not complete');
+    await loadCheckpoint(entry);
+    entry.message='32 trials completed.';
+  }catch(error){entry.message=error.message;}
+  finally{entry.training=false;if(entry===selected)refresh();}
+};
+function refresh(){
+  const {track,model}=selected;
+  document.getElementById('rank').textContent=model?rankLabel(selected.rank):'';
+  train.disabled=!model||Boolean(selected.training);
+  trainingStatus.textContent=selected.training?'Training '+track.name+'…':selected.message||'Higher values try larger changes.';
+  document.getElementById('track-name').textContent=track.name;
+  document.getElementById('preview').src=thumbnail(track.key);
+  lap.textContent=model ? format(model.ghost.frames)+' best lap · '+model.trials+' trials'
+    : model===null ? 'Checkpoint pending · Solo practice available' : 'Loading model checkpoint…';
+  for(const link of links){
+    const available=link.dataset.mode==='solo'||Boolean(model);
+    link.toggleAttribute('tabindex',!available);
+    if(!available)link.tabIndex=-1;
+    link.setAttribute('aria-disabled',String(!available));
+    if(available)link.href='/index.html?drive='+link.dataset.mode+'&track='+track.key;
+    else link.removeAttribute('href');
+  }
+}
+function select(entry){
+  selected?.button.setAttribute('aria-pressed','false');
+  selected=entry;
+  entry.button.setAttribute('aria-pressed','true');
+  refresh();
+}
+async function load(){
+  const response=await fetch('/driver-tracks.json');
+  if(!response.ok)throw Error('Track list unavailable');
+  const tracks=await response.json();
+  tracks.sort((a,b)=>['summer','winter','desert'].findIndex(group=>a.key.startsWith(group))-
+    ['summer','winter','desert'].findIndex(group=>b.key.startsWith(group))||a.key.localeCompare(b.key));
+  for(const track of tracks){
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='card';
+    button.setAttribute('aria-pressed','false');
+    const image=document.createElement('img');
+    image.alt='';
+    image.loading='lazy';
+    image.src=thumbnail(track.key);
+    const caption=document.createElement('span');
+    caption.className='caption';
+    const name=document.createElement('span');
+    name.textContent=track.name;
+    const time=document.createElement('span');
+    time.className='time';
+    time.textContent='…';
+    caption.append(name,time);
+    button.append(image,caption);
+    const entry={track,button,time};
+    cards.set(track.key,entry);
+    button.onclick=()=>select(entry);
+    grid.append(button);
+  }
+  select(cards.get('summer1')||cards.values().next().value);
+  await Promise.all([...cards.values()].map(loadCheckpoint));
+}
+async function loadCheckpoint(entry){
+  try{
+    const response=await fetch('/'+entry.track.checkpoint,{cache:'no-store'});
+    if(!response.ok)throw Error();
+    entry.model=await response.json();
+    entry.time.textContent=format(entry.model.ghost.frames);
+    await getRank(entry);
+  }catch{entry.model=null;entry.time.textContent='—';}
+  if(entry===selected)refresh();
+}
+for(const button of filters)button.onclick=()=>{
+  for(const filter of filters)filter.setAttribute('aria-pressed',String(filter===button));
+  for(const [key,{button:card}] of cards)card.hidden=!key.startsWith(button.dataset.filter);
+};
+load().catch(()=>lap.textContent='Could not load official tracks.');
+</script>
+</body>
+</html>

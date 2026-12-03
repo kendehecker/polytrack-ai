@@ -1,0 +1,15 @@
+.runtime/
+.physics.json
+.train-lock/
+*.tmp
+
+.geometry/
+*.lock/
+.training-targets.json
+
+/current.json
+/checkpoints/
+
+/.runtime
+/.geometry
+/.physics.json
