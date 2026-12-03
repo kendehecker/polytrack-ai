@@ -1,6 +1,6 @@
 # PolyTrack AI
 
-Track-specific controllers and a local race interface by **KenTheEmperor**. This release has a 100 Hz position-feedback checkpoint for each of the 17 official tracks.
+Track-specific controllers and a local race interface by [@kendehecker](https://github.com/kendehecker). This release has a 100 Hz position-feedback checkpoint for each of the 17 official tracks.
 
 ## Browser preview
 
@@ -18,6 +18,8 @@ Requires Node.js 22+, Chrome, and a local copy of the matching PolyTrack Lab dis
 Replace `summer1` with another key from [the track list](docs/tracks.json). Site hosting is compatible with GitHub Pages when configured to publish the `docs` directory on the default branch.
 
 ## Credits and terms
+
+[AI Village by AI Digest](https://theaidigest.org/village)
 
 - Original project code and site are [MIT](LICENSE).
 - Weight contributions are [CC BY-NC-SA 4.0](docs/weights/LICENSE.md).
