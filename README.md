@@ -4,7 +4,7 @@ Track-specific controllers and a local race interface by [@kendehecker](https://
 
 ## Browser preview
 
-The static site lives in [docs](docs/). The landing page links to the official 3D browser game by Kodub and the local AI ghost race menu. The separate model inspector timeline evaluates the actual controller in JavaScript against an interpolated series of position anchors on the visitor’s device. Ghost racing and training run in the local setup below. To preview the site locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open http://127.0.0.1:8000/.
+The static site lives in [docs](docs/). Use it to launch the official 3D game, open the local AI race menu, or download the [model weights](docs/weights/).
 
 ## Full ghost race on your machine
 
