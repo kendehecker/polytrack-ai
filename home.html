@@ -11,6 +11,7 @@
 </head>
 <body><main>
 <h1>PolyTrack Driver</h1>
+<p class="controls"><a style="color:#a8efcc" href="https://kendehecker.github.io/polytrack-ai/">Project website</a></p>
 <section class="hero" aria-labelledby="track-name">
 <img class="preview" id="preview" src="/tracks/official/thumbnails/summer1.png" alt="">
 <div class="detail">
@@ -51,6 +52,17 @@ const thumbnail=key=>'/tracks/official/thumbnails/'+key+'.png';
 const format=frames=>(frames/1000).toFixed(3)+' s';
 const cards=new Map();
 let selected;
+const menuParams=new URLSearchParams(location.search);
+let activeFilter=menuParams.get('filter')||'';
+if(!filters.some(button=>button.dataset.filter===activeFilter))activeFilter='';
+function rememberSelection(){
+  if(!selected)return;
+  const url=new URL(location.href);
+  url.searchParams.set('track',selected.track.key);
+  if(activeFilter)url.searchParams.set('filter',activeFilter);
+  else url.searchParams.delete('filter');
+  history.replaceState(null,'',url);
+}
 const train=document.getElementById('train');
 const temperature=document.getElementById('temperature');
 const trainingStatus=document.getElementById('training-status');
@@ -105,13 +117,14 @@ function refresh(){
     link.toggleAttribute('tabindex',!available);
     if(!available)link.tabIndex=-1;
     link.setAttribute('aria-disabled',String(!available));
-    if(available)link.href='/index.html?drive='+link.dataset.mode+'&track='+track.key;
+    if(available)link.href='/index.html?'+new URLSearchParams({drive:link.dataset.mode,track:track.key,filter:activeFilter});
     else link.removeAttribute('href');
   }
 }
 function select(entry){
   selected?.button.setAttribute('aria-pressed','false');
   selected=entry;
+  rememberSelection();
   entry.button.setAttribute('aria-pressed','true');
   refresh();
 }
@@ -144,7 +157,9 @@ async function load(){
     button.onclick=()=>select(entry);
     grid.append(button);
   }
-  select(cards.get('summer1')||cards.values().next().value);
+  const matching=[...cards.values()].find(entry=>entry.track.key.startsWith(activeFilter));
+  select(cards.get(menuParams.get('track'))||(activeFilter?matching:cards.get('summer1'))||cards.values().next().value);
+  applyFilter();
   await Promise.all([...cards.values()].map(loadCheckpoint));
 }
 async function loadCheckpoint(entry){
@@ -157,9 +172,18 @@ async function loadCheckpoint(entry){
   }catch{entry.model=null;entry.time.textContent='—';}
   if(entry===selected)refresh();
 }
+function applyFilter(){
+  for(const button of filters)button.setAttribute('aria-pressed',String(button.dataset.filter===activeFilter));
+  for(const [key,{button}] of cards)button.hidden=!key.startsWith(activeFilter);
+}
 for(const button of filters)button.onclick=()=>{
-  for(const filter of filters)filter.setAttribute('aria-pressed',String(filter===button));
-  for(const [key,{button:card}] of cards)card.hidden=!key.startsWith(button.dataset.filter);
+  activeFilter=button.dataset.filter;
+  applyFilter();
+  if(selected&&!selected.track.key.startsWith(activeFilter)){
+    const next=[...cards.values()].find(entry=>entry.track.key.startsWith(activeFilter));
+    if(next)select(next);
+  }
+  if(selected){rememberSelection();refresh();}
 };
 load().catch(()=>lap.textContent='Could not load official tracks.');
 </script>

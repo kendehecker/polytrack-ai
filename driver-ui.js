@@ -5,7 +5,19 @@
   const notice = document.createElement('aside');
   notice.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:100000;background:#142b46eb;color:white;padding:8px 12px;font:14px system-ui;border-radius:7px';
   const back = document.createElement('a');
-  back.href='/';back.textContent='Driver menu';back.style.color='#9fe7ff';
+  const menuURL = new URL('/',location.origin);
+  menuURL.searchParams.set('track',key);
+  const filter=params.get('filter');
+  if(['summer','winter','desert'].includes(filter))menuURL.searchParams.set('filter',filter);
+  const returnToMenu=()=>location.replace(menuURL.href);
+  back.href=menuURL.href;
+  back.textContent='Back to AI menu';
+  back.style.color='#9fe7ff';
+  back.addEventListener('click',event=>{
+    if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    returnToMenu();
+  });
   const status=document.createElement('span');
   notice.append(back,status);document.body.append(notice);
   status.textContent=' · Loading track…';
@@ -81,6 +93,27 @@
       return send.call(this,message,...args);
     };
   }
+  const nativeUI=document.getElementById('ui');
+  // Stock spectator Back can launch a regular race instead of returning to the launcher.
+  if(mode==='watch')nativeUI.addEventListener('click',event=>{
+    const button=event.target.closest?.('button');
+    if(!button)return;
+    const label=button.textContent.trim();
+    const spectatorBack=button.closest('.preview-toolbar-ui')&&button.querySelector('img[src$="back.svg"]');
+    if(!spectatorBack&&!/^Exit Watch$/i.test(label))return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    returnToMenu();
+  },true);
+  let enteredGame=false;
+  const exitObserver=new MutationObserver(()=>{
+    if(nativeUI.querySelector(':scope > .game-ui'))enteredGame=true;
+    else if(enteredGame&&nativeUI.querySelector(':scope > .menu-ui')){
+      exitObserver.disconnect();
+      returnToMenu();
+    }
+  });
+  exitObserver.observe(nativeUI,{childList:true});
   let started=false;
   async function start(){
     if(started) return;
