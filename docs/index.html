@@ -3,44 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PolyTrack AI</title>
-<style>
-:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0e131a;color:#edf2f6}
-*{box-sizing:border-box}body{margin:0}main,footer{width:min(1180px,94vw);margin:auto}
-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:24px 0 18px}
-h1{font-size:clamp(29px,5vw,48px);line-height:1;margin:0;letter-spacing:-.055em}
-nav,footer,.game-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-a{color:#a8efcc;text-underline-offset:3px}
-button,.primary{font:inherit;background:#a8efcc;color:#122c22;border:0;border-radius:7px;padding:8px 13px;font-weight:700;text-decoration:none;cursor:pointer}
-:focus-visible{outline:2px solid #a8efcc;outline-offset:4px}
-.game{background:linear-gradient(140deg,#223c4a,#182331 65%);border:1px solid #31425a;border-radius:12px;padding:clamp(30px,7vw,95px)}
-.game h2{font-size:clamp(26px,5vw,52px);letter-spacing:-.045em;margin:0 0 10px}
-.game p{color:#d5e3ed;margin:0 0 24px;max-width:540px}
-.setup{padding:16px 0;color:#c7d5e1}.setup p{margin:0}
-footer{border-top:1px solid #31425a;padding:16px 0 24px;font-size:14px}
-</style>
+<title>PolyTrack AI · Browser Race</title>
+<link rel="stylesheet" href="./race.css">
+<script defer src="./race-physics.js"></script>
+<script defer src="./browser-race.js"></script>
 </head>
 <body>
 <main>
 <header>
-<h1>PolyTrack AI</h1>
-<nav aria-label="Project">
-<a href="https://github.com/kendehecker/polytrack-ai/tree/main/docs/weights">Download weights</a>
-<a href="https://github.com/kendehecker/polytrack-ai">GitHub</a>
-<a href="https://github.com/kendehecker/polytrack-ai#full-ghost-race-on-your-machine">AI ghost setup</a>
-</nav>
+  <div><h1>PolyTrack AI</h1><p>Race a trained ghost on our original browser course.</p></div>
+  <a href="https://github.com/kendehecker/polytrack-ai">Source on GitHub</a>
 </header>
-<section class="game" aria-labelledby="play-heading">
-<h2 id="play-heading">Race in 3D</h2>
-<p>Play Kodub’s official 3D game in your browser. Racing our trained ghost requires installing the local AI race app on the device you use.</p>
-<nav aria-label="Game launchers">
-<a class="primary" href="https://www.kodub.com/apps/polytrack">Play Official PolyTrack</a>
-</nav>
+<section id="browser-race" aria-label="3D browser race">
+  <div class="race-bar">
+    <div class="times"><div><span>Your time</span><strong id="race-clock">0.000</strong></div>
+    <div><span>Ghost best</span><strong id="ghost-clock">—</strong></div></div>
+    <div class="race-buttons">
+      <button id="race-start" disabled type="button">Start race</button>
+      <button id="race-fullscreen" type="button">Fullscreen</button>
+    </div>
+  </div>
+  <div class="viewport">
+    <canvas id="race-canvas" tabindex="0" width="960" height="540" aria-label="3D race, use the arrow keys or WASD to drive"></canvas>
+    <p id="race-status" role="status">Loading race…</p>
+  </div>
+  <div class="race-bar controls">
+    <p><kbd>WASD</kbd> or <kbd>↑ ↓ ← →</kbd> to drive · <kbd>R</kbd> to restart</p>
+    <div class="touch-controls" aria-label="Touch controls">
+      <button type="button" data-drive="left" aria-label="Steer left">←</button>
+      <button type="button" data-drive="right" aria-label="Steer right">→</button>
+      <button type="button" data-drive="brake">Brake</button>
+      <button type="button" data-drive="gas">Gas</button>
+    </div>
+  </div>
 </section>
-<section class="setup" aria-label="Current models">
-<p><strong>Summer 1 TAS Challenge</strong> · <span id="tas-time">Loading verified lap…</span> · <a href="./weights/summer1-tas.json" download>Download TAS weights</a> · <a href="https://github.com/kendehecker/polytrack-ai#summer-1-tas-challenge">Race setup</a></p>
-<p><strong>Summer 1</strong> · <span id="summer-one-time">Loading verified lap…</span> · <a href="./weights/summer1.json" download>Download Summer 1 weights</a></p>
-<p>First time racing a ghost? <a href="https://github.com/kendehecker/polytrack-ai#full-ghost-race-on-your-machine">Set up the local game and model</a>.</p>
+<section class="downloads" aria-labelledby="download-title">
+  <h2 id="download-title">PolyTrack model downloads</h2>
+  <p>These checkpoints are for Kodub’s official tracks and run with the separate <a href="https://github.com/kendehecker/polytrack-ai#full-ghost-race-on-your-machine">desktop setup</a>.</p>
+  <div class="download-links">
+    <a href="./weights/summer1-tas.json" download>Summer 1 TAS weights</a>
+    <a href="./weights/summer1.json" download>Summer 1 normal weights</a>
+    <a href="https://github.com/kendehecker/polytrack-ai/tree/main/docs/weights">All PolyTrack weights</a>
+  </div>
 </section>
 </main>
 <footer>
@@ -50,23 +54,5 @@ footer{border-top:1px solid #31425a;padding:16px 0 24px;font-size:14px}
 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Weights · CC BY-NC-SA 4.0</a>
 <a href="https://theaidigest.org/village">AI Village</a>
 </footer>
-
-<script>
-const time=document.getElementById('summer-one-time');
-const tasTime=document.getElementById('tas-time');
-fetch('./weights/summer1-tas.json').then(response=>{
-  if(!response.ok)throw Error();
-  return response.json();
-}).then(model=>{
-  tasTime.textContent=(model.frames/1000).toFixed(3)+' s verified lap';
-}).catch(()=>{tasTime.textContent='Lap time unavailable';});
-fetch('./tracks.json').then(response=>{
-  if(!response.ok)throw Error();
-  return response.json();
-}).then(tracks=>{
-  const summer=tracks.find(track=>track.key==='summer1');
-  time.textContent=(summer.frames/1000).toFixed(3)+' s verified lap';
-}).catch(()=>{time.textContent='Lap time unavailable';});
-</script>
 </body>
 </html>

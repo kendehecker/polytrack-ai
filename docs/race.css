@@ -1,0 +1,36 @@
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#111a21;color:#edf5f5}
+*{box-sizing:border-box}
+body{margin:0}
+main,footer{width:min(1160px,95vw);margin:auto}
+header,.race-bar,.race-buttons,.times,.touch-controls,.download-links,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.race-bar{justify-content:space-between}
+header{padding:26px 0 18px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,5vw,54px);line-height:1.05;letter-spacing:-.055em}
+header p,.controls,.downloads p{color:#acc2c6}
+header p{margin-top:8px}
+a{color:#a7ecdb;text-underline-offset:3px}
+#browser-race{overflow:hidden;border:1px solid #40575c;border-radius:12px;background:#1a292f}
+.race-bar{padding:10px 14px}
+.times{gap:20px}
+.times div{display:grid;gap:1px}
+.times span{color:#aac4c8;font-size:12px}
+.times strong{font-size:21px;font-variant-numeric:tabular-nums}
+button{font:inherit;font-weight:650;border:1px solid #51696e;border-radius:7px;padding:7px 12px;color:#eaf5f5;background:#263d44;cursor:pointer}
+#race-start,[data-drive=gas]{background:#a7ecdb;color:#14312e;border-color:#a7ecdb}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #a7ecdb;outline-offset:2px}
+.viewport{position:relative}
+canvas{display:block;width:100%;height:clamp(315px,58vh,680px);background:#91b1be;outline-offset:-3px}
+#race-status{position:absolute;top:14px;left:50%;transform:translateX(-50%);border-radius:7px;background:#102124e8;padding:6px 12px;max-width:95%;width:max-content;text-align:center;pointer-events:none}
+.controls{font-size:14px}
+kbd{font:inherit;color:#eaf5f5;background:#304950;padding:2px 5px;border-radius:4px}
+.touch-controls{display:none;touch-action:none;user-select:none}
+.downloads{padding:20px 0}
+.downloads p{margin:4px 0 10px}
+footer{border-top:1px solid #40575c;padding:14px 0 22px;font-size:13px}
+#browser-race:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0}
+#browser-race:fullscreen .viewport{flex:1;min-height:0}
+#browser-race:fullscreen canvas{height:100%}
+[hidden]{display:none!important}
+@media (pointer:coarse){.touch-controls{display:flex}.controls p{display:none}}

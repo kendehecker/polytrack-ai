@@ -4,7 +4,7 @@ Track-specific controllers and a local race interface by [@kendehecker](https://
 
 ## Browser preview
 
-The static site lives in [docs](docs/). Use it to launch the official 3D game, open the local AI race menu, or download the [model weights](docs/weights/).
+The static site lives in [docs](docs/). It runs the original 3D browser race and hosts the [PolyTrack model weights](docs/weights/).
 
 ## Full ghost race on your machine
 
@@ -35,3 +35,7 @@ The updated Summer 1 controller was seeded from RedBull’s verified 22.071 s pu
 - This is an independent project. The original game, game assets, replay recordings, and captured geometry are external to this release.
 
 The MIT and Creative Commons terms include as-is warranty disclaimers and liability limitations. Their legal effect depends on applicable law.
+
+## Built-in browser race
+
+The public site hosts a dependency-free 3D race on an original course. The race and ghost simulation run in the browser without a local server or an external game page. The ghost uses its own controller and course. Summer 1 checkpoints are for the separate PolyTrack integration. Run `node tools/train-browser-ghost.cjs` to reproduce the built-in ghost search. The generated browser ghost weights are CC BY-NC-SA 4.0.
