@@ -13,3 +13,5 @@
 /.runtime
 /.geometry
 /.physics.json
+
+/local-models/

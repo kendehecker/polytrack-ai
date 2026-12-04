@@ -1,6 +1,7 @@
 (() => {
   const key=new URLSearchParams(location.search).get('track')||'summer1';
-  const mode = new URLSearchParams(location.search).get('drive');
+  const mode=params.get('drive');
+  const tas=key==='summer1'&&params.get('model')==='tas';
   if (!['race','watch','solo'].includes(mode)) return;
   const notice = document.createElement('aside');
   notice.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:100000;background:#142b46eb;color:white;padding:8px 12px;font:14px system-ui;border-radius:7px';
@@ -130,14 +131,14 @@
       const code=await (await get('/tracks/official/'+key+'.track')).text();
       if(mode==='solo') lab.playTrackCode(code,trackId);
       else {
-        const model=await (await get('/'+track.checkpoint)).json();
+        const model=await (await get(tas?'/summer1-tas.json':'/'+track.checkpoint)).json();
         const replay=lab.decodePublicReplay(model.ghost);
         modelReplay=replay.recording;
         lab.ensureGhostsVisible();
         if(mode==='race') lab.raceTrackCode(code,[replay],trackId);
         else lab.watchTrackCode(code,[replay],trackId);
       }
-      status.textContent=mode==='race'?' · You vs model':mode==='watch'?' · Watching model':' · Solo practice';
+      status.textContent=mode==='race'?(tas?' · You vs TAS model':' · You vs model'):mode==='watch'?' · Watching model':' · Solo practice';
     } catch(e){status.textContent=' · '+e.message;}
   }
   const observer=new MutationObserver(start);

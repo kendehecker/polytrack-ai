@@ -17,6 +17,7 @@ const renderer = native.replace(opacity, 't.car.setOpacity(Math.min(.48,i))').re
 const tracks=require('./tracks.cjs');
 const routes = {'/': ['text/html', 'home.html'], '/driver-ui.js': ['text/javascript','driver-ui.js'],
   '/current.json':['application/json','current.json']};
+routes['/summer1-tas.json']=['application/json','local-models/summer1-tas.json'];
 for(const {checkpoint} of tracks) routes['/'+checkpoint]=['application/json',checkpoint];
 const jobs=new Map();
 function comparison(track){

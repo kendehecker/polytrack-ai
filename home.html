@@ -7,11 +7,23 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ebeff6;background:#10131b;font:16px/1.5 system-ui}main{max-width:1150px;margin:auto;padding:32px clamp(16px,4vw,48px)}h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,40px);letter-spacing:-.04em;margin-bottom:20px}h2{font-size:28px;letter-spacing:-.025em}.hero{display:grid;grid-template-columns:1.2fr 1fr;overflow:hidden;background:#1b2230;border:1px solid #364153;border-radius:16px}.preview{width:100%;height:100%;min-height:245px;max-height:330px;object-fit:cover;background:#151b26}.detail{display:grid;align-content:center;gap:12px;padding:clamp(18px,4vw,32px)}#lap{color:#b9c5d7;min-height:1.5em;font-variant-numeric:tabular-nums}nav,.filters{display:flex;flex-wrap:wrap;gap:8px}a,button{font:inherit;color:inherit}nav a,.filters button{border:1px solid #465269;background:#242d3e;padding:8px 12px;border-radius:8px;text-decoration:none}nav a:first-child{background:#a8efcc;border-color:#a8efcc;color:#132c22;font-weight:700}nav a[aria-disabled=true]{opacity:.46;pointer-events:none}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #a8efcc;outline-offset:3px}.controls{font-size:14px;color:#b9c5d7}.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 12px}.toolbar h2{font-size:20px}.filters button[aria-pressed=true]{border-color:#a8efcc;color:#a8efcc}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}.card{padding:0;text-align:left;overflow:hidden;background:#1b2230;border:1px solid #364153;border-radius:9px}.card:hover{background:#283346}.card[aria-pressed=true]{border-color:#a8efcc;box-shadow:0 0 0 1px #a8efcc}.card img{display:block;aspect-ratio:16/9;width:100%;object-fit:cover}.caption{display:flex;justify-content:space-between;gap:6px;padding:8px;font-size:13px}.time{color:#b9c5d7;font-variant-numeric:tabular-nums;white-space:nowrap}[hidden]{display:none!important}@media(max-width:680px){.hero{grid-template-columns:1fr}.preview{min-height:0;height:200px}}
 .training{margin-top:14px;padding:14px;background:#1b2230;border:1px solid #364153;border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}.training input{accent-color:#a8efcc}.training button{border:1px solid #465269;background:#242d3e;padding:6px 10px;border-radius:8px}.training button:disabled{opacity:.55}.rank{color:#a8efcc;font-variant-numeric:tabular-nums}
+.tas-feature{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:16px 0;padding:20px;border:1px solid #557f75;border-radius:12px;background:#1c322f}
+.tas-feature h2{font-size:clamp(20px,4vw,30px)}.tas-feature nav{align-items:center}.tas-feature .tas-race{padding:12px 18px;font-size:1.075rem}
 </style>
 </head>
 <body><main>
 <h1>PolyTrack Driver</h1>
 <p class="controls"><a style="color:#a8efcc" href="https://kendehecker.github.io/polytrack-ai/">Project website</a></p>
+<section class="tas-feature" id="tas-model" aria-labelledby="tas-title" hidden>
+<div>
+<h2 id="tas-title">Summer 1 TAS Challenge</h2>
+<p id="tas-lap" class="controls"></p>
+</div>
+<nav aria-label="Summer 1 TAS model">
+<a class="tas-race" href="/index.html?drive=race&amp;track=summer1&amp;model=tas">Race Summer 1 TAS</a>
+<a href="/index.html?drive=watch&amp;track=summer1&amp;model=tas">Watch replay</a>
+</nav>
+</section>
 <section class="hero" aria-labelledby="track-name">
 <img class="preview" id="preview" src="/tracks/official/thumbnails/summer1.png" alt="">
 <div class="detail">
@@ -63,6 +75,17 @@ function rememberSelection(){
   else url.searchParams.delete('filter');
   history.replaceState(null,'',url);
 }
+async function refreshTAS(){
+  try{
+    const response=await fetch('/summer1-tas.json',{cache:'no-store'});
+    if(!response.ok)return;
+    const tasModel=await response.json();
+    document.getElementById('tas-lap').textContent=format(tasModel.ghost.frames)+' best lap'
+      +' · '+tasModel.imitationPasses+' imitation passes · '+tasModel.trials.toLocaleString()+' experiments';
+    document.getElementById("tas-model").hidden=false;
+  }catch{}
+}
+refreshTAS();
 const train=document.getElementById('train');
 const temperature=document.getElementById('temperature');
 const trainingStatus=document.getElementById('training-status');

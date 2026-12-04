@@ -17,6 +17,12 @@ Requires Node.js 22+, Chrome, and a local copy of the matching PolyTrack Lab dis
 
 Replace `summer1` with another key from [the track list](docs/tracks.json). Site hosting is compatible with GitHub Pages when configured to publish the `docs` directory on the default branch.
 
+## Summer 1 TAS Challenge
+
+After capturing Summer 1 geometry, run `node restore.cjs summer1 --tas` and open the race menu. **Race Summer 1 TAS** loads the separate challenge checkpoint. The normal Summer 1 card selects the normal checkpoint.
+
+The TAS policy was initialized from [nickita.org’s Summer 1 demonstration](https://github.com/nickita-khylkouski/polytrack-tas/blob/main/runs/summer1/22010-nickita.org.json). The download contains controller weights and attribution. Credit to nickita.org for the source demonstration.
+
 ## Credits and terms
 
 The updated Summer 1 controller was seeded from RedBull’s verified 22.071 s public demonstration and evaluated with the stock physics engine.

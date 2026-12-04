@@ -38,7 +38,8 @@ footer{border-top:1px solid #31425a;padding:16px 0 24px;font-size:14px}
 <a href="https://www.kodub.com/apps/polytrack">Play Official PolyTrack</a>
 </nav>
 </section>
-<section class="setup" aria-label="Current model">
+<section class="setup" aria-label="Current models">
+<p><strong>Summer 1 TAS Challenge</strong> · <span id="tas-time">Loading verified lap…</span> · <a href="./weights/summer1-tas.json" download>Download TAS weights</a> · <a href="https://github.com/kendehecker/polytrack-ai#summer-1-tas-challenge">Race setup</a></p>
 <p><strong>Summer 1</strong> · <span id="summer-one-time">Loading verified lap…</span> · <a href="./weights/summer1.json" download>Download Summer 1 weights</a></p>
 <p>First time racing a ghost? <a href="https://github.com/kendehecker/polytrack-ai#full-ghost-race-on-your-machine">Set up the local game and model</a>.</p>
 </section>
@@ -53,6 +54,13 @@ footer{border-top:1px solid #31425a;padding:16px 0 24px;font-size:14px}
 
 <script>
 const time=document.getElementById('summer-one-time');
+const tasTime=document.getElementById('tas-time');
+fetch('./weights/summer1-tas.json').then(response=>{
+  if(!response.ok)throw Error();
+  return response.json();
+}).then(model=>{
+  tasTime.textContent=(model.frames/1000).toFixed(3)+' s verified lap';
+}).catch(()=>{tasTime.textContent='Lap time unavailable';});
 fetch('./tracks.json').then(response=>{
   if(!response.ok)throw Error();
   return response.json();
