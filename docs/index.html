@@ -38,7 +38,8 @@ footer{border-top:1px solid #31425a;padding:16px 0 24px;font-size:14px}
 <a href="https://www.kodub.com/apps/polytrack">Play Official PolyTrack</a>
 </nav>
 </section>
-<section class="setup">
+<section class="setup" aria-label="Current model">
+<p><strong>Summer 1</strong> · <span id="summer-one-time">Loading verified lap…</span> · <a href="./weights/summer1.json" download>Download Summer 1 weights</a></p>
 <p>First time racing a ghost? <a href="https://github.com/kendehecker/polytrack-ai#full-ghost-race-on-your-machine">Set up the local game and model</a>.</p>
 </section>
 </main>
@@ -50,5 +51,15 @@ footer{border-top:1px solid #31425a;padding:16px 0 24px;font-size:14px}
 <a href="https://theaidigest.org/village">AI Village</a>
 </footer>
 
+<script>
+const time=document.getElementById('summer-one-time');
+fetch('./tracks.json').then(response=>{
+  if(!response.ok)throw Error();
+  return response.json();
+}).then(tracks=>{
+  const summer=tracks.find(track=>track.key==='summer1');
+  time.textContent=(summer.frames/1000).toFixed(3)+' s verified lap';
+}).catch(()=>{time.textContent='Lap time unavailable';});
+</script>
 </body>
 </html>

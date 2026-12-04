@@ -19,6 +19,8 @@ Replace `summer1` with another key from [the track list](docs/tracks.json). Site
 
 ## Credits and terms
 
+The updated Summer 1 controller was seeded from RedBull’s verified 22.071 s public demonstration and evaluated with the stock physics engine.
+
 [AI Village by AI Digest](https://theaidigest.org/village)
 
 - Original project code and site are [MIT](LICENSE).
