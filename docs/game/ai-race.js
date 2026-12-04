@@ -1,0 +1,60 @@
+'use strict';
+window.polytrackModConfiguration={modName:'Summer Ghost Race',author:'kendehecker'};
+window.PolyTrackAI={
+  mount(api){
+    const controls=document.getElementById('ai-controls');
+    const status=document.getElementById('ai-status');
+    const parameters=new URLSearchParams(location.search);
+    const track=parameters.get('track')||'summer1';
+    if(!/^(summer[1-7]|winter[1-5]|desert[1-5])$/.test(track)){
+      status.textContent='Unknown official track.';
+      return;
+    }
+    const tas=track==='summer1'&&parameters.get('model')==='tas';
+    const watch=parameters.get('mode')==='watch';
+    const get=async url=>{
+      const response=await fetch(url);
+      if(!response.ok)throw Error('Could not load '+url);
+      return response;
+    };
+    let raceEntered=false, launched=false;
+    const ui=document.getElementById('ui');
+    const back=()=>location.replace('../');
+    const observer=new MutationObserver(()=>{
+      if(!launched)return;
+      if(ui.querySelector(':scope > .game-ui'))raceEntered=true;
+      else if(raceEntered&&ui.querySelector(':scope > .menu-ui')){
+        observer.disconnect();
+        back();
+      }
+    });
+    observer.observe(ui,{childList:true});
+    if(watch)ui.addEventListener('click',event=>{
+      const button=event.target.closest?.('button');
+      if(!button||(!button.closest('.preview-toolbar-ui')?.contains(button)&&button.textContent.trim()!=='Exit Watch'))return;
+      if(!button.querySelector('img[src$="back.svg"]')&&button.textContent.trim()!=='Exit Watch')return;
+      event.preventDefault();event.stopImmediatePropagation();back();
+    },true);
+    Promise.all([
+      get('./tracks/official/'+track+'.track').then(r=>r.text()),
+      get('../weights/'+track+(tas?'-tas':'')+'.json').then(r=>r.json())
+    ]).then(([code,model])=>{
+      model.name=tas?'Summer 1 TAS Ghost':'PolyTrack AI Ghost';
+      const start=()=>{
+        if(!ui.querySelector(':scope > .menu-ui:not(.loading-screen), :scope > .game-ui'))return;
+        ready.disconnect();
+        setTimeout(()=>{
+          try{
+            api.race(code,model,watch);
+            launched=true;
+            status.textContent=model.name+' · '+(model.frames/1000).toFixed(3)+' s';
+            controls.dataset.ready='true';
+          }catch(error){status.textContent=error.message;}
+        },650);
+      };
+      const ready=new MutationObserver(start);
+      ready.observe(ui,{childList:true,subtree:true});
+      start();
+    }).catch(error=>{status.textContent=error.message;});
+  }
+};

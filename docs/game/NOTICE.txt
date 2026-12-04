@@ -1,0 +1,10 @@
+Unofficial Summer Ghost Race mod by kendehecker.
+For the original version please visit https://www.crazygames.com/game/polytrack
+
+The game runtime and game assets are by Kodub. This noncommercial fan mod is
+independent of Kodub, CrazyGames, Poki, and itch.io. No official affiliation,
+endorsement or sponsorship is implied.
+
+Kodub's mod conditions: https://www.kodub.com/terms/polytrack
+Game files are distributed on those terms. The repository MIT license covers
+our original integration code and does not license the original game or assets.

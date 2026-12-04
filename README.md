@@ -4,7 +4,7 @@ Track-specific controllers and a local race interface by [@kendehecker](https://
 
 ## Browser preview
 
-The static site lives in [docs](docs/). Use it to launch the official 3D game, open the local AI race menu, or download the [model weights](docs/weights/).
+The static site lives in [docs](docs/). It runs the actual 3D PolyTrack game with browser-local model inference. It also provides the [model weights](docs/weights/).
 
 ## Full ghost race on your machine
 
@@ -32,6 +32,6 @@ The updated Summer 1 controller was seeded from RedBull’s verified 22.071 s pu
 - Original project code and site are [MIT](LICENSE).
 - Weight contributions are [CC BY-NC-SA 4.0](docs/weights/LICENSE.md).
 - [PolyTrack](https://kodub.itch.io/polytrack) is by Kodub. The local integration uses [PolyTrack Lab](https://github.com/StaticQuasar931/PolyTrack-Lab) and credits the contributors whose public demonstrations seeded the controllers.
-- This is an independent project. The original game, game assets, replay recordings, and captured geometry are external to this release.
+- This is an independent project. The browser mod includes Kodub’s runtime and assets under the [PolyTrack mod terms](https://www.kodub.com/terms/polytrack). The MIT license covers our integration, and the model weight license is separate. The browser worker generates the ghost controls from the weights on the visitor’s device.
 
 The MIT and Creative Commons terms include as-is warranty disclaimers and liability limitations. Their legal effect depends on applicable law.
