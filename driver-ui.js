@@ -1,5 +1,6 @@
 (() => {
-  const key=new URLSearchParams(location.search).get('track')||'summer1';
+  const params=new URLSearchParams(location.search);
+  const key=params.get('track')||'summer1';
   const mode=params.get('drive');
   const tas=key==='summer1'&&params.get('model')==='tas';
   if (!['race','watch','solo'].includes(mode)) return;
