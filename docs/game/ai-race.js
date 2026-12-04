@@ -12,6 +12,12 @@ window.PolyTrackAI={
     }
     const tas=track==='summer1'&&parameters.get('model')==='tas';
     const watch=parameters.get('mode')==='watch';
+    const solo=parameters.get('mode')==='solo';
+    const menu=new URL('../',location.href);
+    menu.searchParams.set('track',track);
+    const filter=parameters.get('filter');
+    if(['summer','winter','desert'].includes(filter))menu.searchParams.set('filter',filter);
+    controls.querySelector('a').href=menu.href;
     const get=async url=>{
       const response=await fetch(url);
       if(!response.ok)throw Error('Could not load '+url);
@@ -19,7 +25,7 @@ window.PolyTrackAI={
     };
     let raceEntered=false, launched=false;
     const ui=document.getElementById('ui');
-    const back=()=>location.replace('../');
+    const back=()=>location.replace(menu.href);
     const observer=new MutationObserver(()=>{
       if(!launched)return;
       if(ui.querySelector(':scope > .game-ui'))raceEntered=true;
@@ -37,17 +43,17 @@ window.PolyTrackAI={
     },true);
     Promise.all([
       get('./tracks/official/'+track+'.track').then(r=>r.text()),
-      get('../weights/'+track+(tas?'-tas':'')+'.json').then(r=>r.json())
+      solo?Promise.resolve(null):get('../weights/'+track+(tas?'-tas':'')+'.json').then(r=>r.json())
     ]).then(([code,model])=>{
-      model.name=tas?'Summer 1 TAS Ghost':'PolyTrack AI Ghost';
+      if(model)model.name=tas?'Summer 1 TAS Ghost':'PolyTrack AI Ghost';
       const start=()=>{
         if(!ui.querySelector(':scope > .menu-ui:not(.loading-screen), :scope > .game-ui'))return;
         ready.disconnect();
         setTimeout(()=>{
           try{
-            api.race(code,model,watch);
+            api.race(code,model,watch,solo);
             launched=true;
-            status.textContent=model.name+' · '+(model.frames/1000).toFixed(3)+' s';
+            status.textContent=solo?'Solo practice':model.name+' · '+(model.frames/1000).toFixed(3)+' s';
             controls.dataset.ready='true';
           }catch(error){status.textContent=error.message;}
         },650);

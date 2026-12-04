@@ -5,82 +5,58 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>PolyTrack AI</title>
-<style>
-:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0e131a;color:#edf2f6}
-*{box-sizing:border-box}body{margin:0}main,footer{width:min(1180px,94vw);margin:auto}
-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:24px 0 18px}
-h1{font-size:clamp(29px,5vw,48px);line-height:1;margin:0;letter-spacing:-.055em}
-nav,footer,.game-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-a{color:#a8efcc;text-underline-offset:3px}
-button,.primary{font:inherit;background:#a8efcc;color:#122c22;border:0;border-radius:7px;padding:8px 13px;font-weight:700;text-decoration:none;cursor:pointer}
-:focus-visible{outline:2px solid #a8efcc;outline-offset:4px}
-.game{background:linear-gradient(140deg,#223c4a,#182331 65%);border:1px solid #31425a;border-radius:12px;padding:clamp(30px,7vw,95px)}
-.game h2{font-size:clamp(26px,5vw,52px);letter-spacing:-.045em;margin:0 0 10px}
-.game p{color:#d5e3ed;margin:0 0 24px;max-width:540px}
-.setup{padding:16px 0;color:#c7d5e1}.setup p{margin:0}
-footer{border-top:1px solid #31425a;padding:16px 0 24px;font-size:14px}
-</style>
+<link rel="stylesheet" href="./driver-menu.css">
+<script defer src="./driver-menu.js"></script>
 </head>
 <body>
 <main>
-<header>
-<h1>PolyTrack AI</h1>
-<nav aria-label="Project">
-<a href="https://github.com/kendehecker/polytrack-ai/tree/main/docs/weights">Download weights</a>
-<a href="https://github.com/kendehecker/polytrack-ai">GitHub</a>
-<a href="https://github.com/kendehecker/polytrack-ai#full-ghost-race-on-your-machine">AI ghost setup</a>
-</nav>
+<header class="heading">
+  <h1>PolyTrack AI</h1>
+  <a href="https://github.com/kendehecker/polytrack-ai">GitHub</a>
 </header>
-<section class="game" aria-labelledby="play-heading">
-<h2 id="play-heading">Race in 3D</h2>
-<p>Race our AI ghost in the actual 3D PolyTrack game. The unofficial mod runs in your browser.</p>
-<nav aria-label="Game launchers">
-<a class="primary" href="./game/?track=summer1&amp;model=tas">Race Summer 1 TAS</a>
-<a href="./game/?track=summer1">Race normal Summer 1</a>
-<a href="./game/?track=summer1&amp;model=tas&amp;mode=watch">Watch TAS ghost</a>
-</nav>
+<section class="tas" aria-labelledby="tas-title">
+  <div>
+    <h2 id="tas-title">Summer 1 TAS Challenge</h2>
+    <p id="tas-lap" role="status">Loading TAS checkpoint…</p>
+  </div>
+  <nav aria-label="Summer 1 TAS">
+    <a class="action primary" data-tas="race" href="./game/?track=summer1&amp;model=tas">Race Summer 1 TAS</a>
+    <a class="action" data-tas="watch" href="./game/?track=summer1&amp;model=tas&amp;mode=watch">Watch TAS</a>
+  </nav>
 </section>
-<section class="setup" aria-label="Current models">
-<label for="official-track">Official track</label>
-<select id="official-track"></select>
-<a id="race-selected" href="./game/?track=summer1">Race selected track</a>
-<p><strong>Summer 1 TAS Challenge</strong> · <span id="tas-time">Loading verified lap…</span> · <a href="./weights/summer1-tas.json" download>Download TAS weights</a> · <a href="https://github.com/kendehecker/polytrack-ai#summer-1-tas-challenge">Race setup</a></p>
-<p><strong>Summer 1</strong> · <span id="summer-one-time">Loading verified lap…</span> · <a href="./weights/summer1.json" download>Download Summer 1 weights</a></p>
-<p>Unofficial, noncommercial mod by @kendehecker. Independent of Kodub, CrazyGames, Poki, and itch.io.</p>
+<section class="hero" aria-labelledby="track-name">
+  <img id="preview" src="./game/tracks/official/thumbnails/summer1.png" alt="">
+  <div class="details">
+    <h2 id="track-name">Summer 1</h2>
+    <p id="lap" role="status">Loading model checkpoint…</p>
+    <p id="rank" hidden></p>
+    <nav aria-label="Selected track race modes">
+      <a class="action primary" data-mode="race" href="./game/?track=summer1">Race normal model</a>
+      <a class="action" data-mode="watch" href="./game/?track=summer1&amp;mode=watch">Watch model</a>
+      <a class="action" data-mode="solo" href="./game/?track=summer1&amp;mode=solo">Drive solo</a>
+    </nav>
+    <a id="weights" href="./weights/summer1.json" download>Download this track’s weights</a>
+  </div>
 </section>
+<div class="toolbar">
+  <h2>Official tracks</h2>
+  <div class="filters" aria-label="Filter tracks">
+    <button type="button" aria-pressed="true" data-filter="">All</button>
+    <button type="button" aria-pressed="false" data-filter="summer">Summer</button>
+    <button type="button" aria-pressed="false" data-filter="winter">Winter</button>
+    <button type="button" aria-pressed="false" data-filter="desert">Desert</button>
+  </div>
+</div>
+<div id="tracks" class="grid"></div>
 </main>
 <footer>
-<a href="https://github.com/kendehecker">@kendehecker</a>
-<a href="https://www.crazygames.com/game/polytrack">Original PolyTrack by Kodub</a>
-<a href="./LICENSE.txt">Site code · MIT</a>
-<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Weights · CC BY-NC-SA 4.0</a>
-<a href="https://theaidigest.org/village">AI Village</a>
+  <p>Unofficial, noncommercial mod by <a href="https://github.com/kendehecker">@kendehecker</a>. Independent of Kodub, CrazyGames, Poki, and itch.io.</p>
+  <nav aria-label="Credits and licenses">
+    <a href="https://www.crazygames.com/game/polytrack">Original PolyTrack by Kodub</a>
+    <a href="./LICENSE.txt">Site code · MIT</a>
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Weights · CC BY-NC-SA 4.0</a>
+    <a href="https://theaidigest.org/village">AI Village</a>
+  </nav>
 </footer>
-
-<script>
-const time=document.getElementById('summer-one-time');
-const trackPicker=document.getElementById('official-track');
-const raceSelected=document.getElementById('race-selected');
-trackPicker.onchange=()=>{raceSelected.href='./game/?track='+encodeURIComponent(trackPicker.value);};
-const tasTime=document.getElementById('tas-time');
-fetch('./weights/summer1-tas.json').then(response=>{
-  if(!response.ok)throw Error();
-  return response.json();
-}).then(model=>{
-  tasTime.textContent=(model.frames/1000).toFixed(3)+' s verified lap';
-}).catch(()=>{tasTime.textContent='Lap time unavailable';});
-fetch('./tracks.json').then(response=>{
-  if(!response.ok)throw Error();
-  return response.json();
-}).then(tracks=>{
-  for(const track of tracks){
-    const title=track.key.replace(/^([a-z]+)(\d+)$/,(_,name,index)=>name[0].toUpperCase()+name.slice(1)+' '+index);
-    trackPicker.add(new Option(title,track.key));
-  }
-  trackPicker.value='summer1';
-  const summer=tracks.find(track=>track.key==='summer1');
-  time.textContent=(summer.frames/1000).toFixed(3)+' s verified lap';
-}).catch(()=>{time.textContent='Lap time unavailable';});
-</script>
 </body>
 </html>

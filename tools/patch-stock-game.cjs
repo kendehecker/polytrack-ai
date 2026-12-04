@@ -11,9 +11,10 @@ let main=read('main.bundle.js');
 if(!main.includes('window.PolyTrackAI.mount')){
   const hook='ee=0;d.setAnimationLoop';
   main=replaceOnce(main,hook,`ee=0;window.PolyTrackAI.mount({
-    race(code,model,watch){
+    race(code,model,watch,solo){
       const track=Ul.A.fromExportString(code);
       if(!track)throw Error("Unsupported course");
+      if(solo){J(track.trackMetadata,track.trackData,"custom",[],null,false);return;}
       const recording=new ie.A();
       recording.polyTrackWeights=model.weights;
       const entry={recording,time:new xt.A(model.frames),carStyle:Zt.A.default(),nickname:model.name,isSelf:false};
