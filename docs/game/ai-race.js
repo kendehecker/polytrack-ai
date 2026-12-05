@@ -18,6 +18,17 @@ window.PolyTrackAI={
     const filter=parameters.get('filter');
     if(['summer','winter','desert'].includes(filter))menu.searchParams.set('filter',filter);
     controls.querySelector('a').href=menu.href;
+    if(track==='summer1'&&!watch){
+      const race=new URL(location.href);
+      race.searchParams.delete('mode');
+      if(tas)race.searchParams.delete('model');
+      else race.searchParams.set('model','tas');
+      const modelLink=document.createElement('a');
+      modelLink.href=race.href;
+      modelLink.textContent=tas?'Race normal model':'Race TAS ghost';
+      modelLink.title='Starts a new Summer 1 race';
+      controls.querySelector('a').after(modelLink);
+    }
     const get=async url=>{
       const response=await fetch(url);
       if(!response.ok)throw Error('Could not load '+url);
