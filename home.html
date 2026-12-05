@@ -29,7 +29,11 @@
 <div class="detail">
 <h2 id="track-name">Summer 1</h2>
 <p id="lap" role="status">Loading model checkpoint…</p>
-<p class="rank" id="rank"></p>
+<p class="rank" id="rank" hidden></p>
+<details class="controls">
+<summary>Settings</summary>
+<label><input id="show-rank" type="checkbox" aria-controls="rank"> Show place and percentile</label>
+</details>
 <nav aria-label="Race modes">
 <a data-mode="race" href="/index.html?drive=race">Race current model</a>
 <a data-mode="watch" href="/index.html?drive=watch">Watch model</a>
@@ -58,6 +62,14 @@
 <script>
 const grid=document.getElementById('tracks');
 const lap=document.getElementById('lap');
+const rankDisplay=document.getElementById('rank');
+const showRank=document.getElementById('show-rank');
+const rankPreference='polytrack.showRank';
+try{showRank.checked=localStorage.getItem(rankPreference)==='true';}catch{}
+showRank.onchange=()=>{
+  try{localStorage.setItem(rankPreference,String(showRank.checked));}catch{}
+  refreshRank();
+};
 const links=[...document.querySelectorAll('[data-mode]')];
 const filters=[...document.querySelectorAll('[data-filter]')];
 const thumbnail=key=>'/tracks/official/thumbnails/'+key+'.png';
@@ -126,9 +138,13 @@ train.onclick=async()=>{
   }catch(error){entry.message=error.message;}
   finally{entry.training=false;if(entry===selected)refresh();}
 };
+function refreshRank(){
+  rankDisplay.hidden=!showRank.checked||!selected?.model;
+  rankDisplay.textContent=rankDisplay.hidden?'':rankLabel(selected.rank);
+}
 function refresh(){
   const {track,model}=selected;
-  document.getElementById('rank').textContent=model?rankLabel(selected.rank):'';
+  refreshRank();
   train.disabled=!model||Boolean(selected.training);
   trainingStatus.textContent=selected.training?'Training '+track.name+'…':selected.message||'Higher values try larger changes.';
   document.getElementById('track-name').textContent=track.name;
