@@ -11,6 +11,26 @@ const seconds = ms => (ms/1000).toFixed(3)+' s';
 const groups = ['summer','winter','desert'];
 let filter = groups.includes(query.get('filter')) ? query.get('filter') : '';
 let selected;
+const showRank = document.getElementById('show-rank');
+const rankPreference = 'polytrack.showRank';
+try { showRank.checked = localStorage.getItem(rankPreference)==='true'; } catch {}
+showRank.onchange = () => {
+  try { localStorage.setItem(rankPreference,String(showRank.checked)); } catch {}
+  refreshRank();
+};
+
+function refreshRank() {
+  const comparison = selected?.rank;
+  rank.hidden = !showRank.checked || !comparison;
+  if (rank.hidden) {
+    rank.textContent = '';
+    return;
+  }
+  const {place,total,date} = comparison;
+  const percentile = (100*(1-place/total)).toFixed(6).replace(/0+$/,'').replace(/\.$/,'');
+  rank.textContent = 'Would place #'+place.toLocaleString()+' of '+total.toLocaleString()+
+    ' · '+percentile+'th percentile · '+date+' snapshot';
+}
 
 function gameLink(key, mode, tas=false) {
   const params = new URLSearchParams({track:key});
@@ -25,12 +45,7 @@ function show(track) {
   document.getElementById('track-name').textContent=track.name;
   document.getElementById('preview').src=thumbnail(track.key);
   lap.textContent=seconds(track.frames)+' best lap · '+track.trials.toLocaleString()+' trials';
-  rank.hidden=!track.rank;
-  if (track.rank) {
-    const {place,total,date}=track.rank;
-    rank.textContent='Would place #'+place.toLocaleString()+' of '+total.toLocaleString()+
-      ' · Top '+(100*place/total).toPrecision(2)+'% · '+date+' snapshot';
-  }
+  refreshRank();
   for (const link of document.querySelectorAll("[data-tas]"))link.href=gameLink("summer1",link.dataset.tas,true);
   for (const link of modes) {
     link.href=gameLink(track.key,link.dataset.mode);
