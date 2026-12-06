@@ -10,6 +10,7 @@ window.PolyTrackAI={
       status.textContent='Unknown official track.';
       return;
     }
+    const encoded=track==='summer1'&&parameters.get('model')==='tas-512x8';
     const tas=track==='summer1'&&parameters.get('model')==='tas';
     const watch=parameters.get('mode')==='watch';
     const solo=parameters.get('mode')==='solo';
@@ -52,11 +53,21 @@ window.PolyTrackAI={
       if(!button.querySelector('img[src$="back.svg"]')&&button.textContent.trim()!=='Exit Watch')return;
       event.preventDefault();event.stopImmediatePropagation();back();
     },true);
+    async function loadModel(){
+      if (solo) return null;
+      if (!encoded) return get('../weights/'+track+(tas?'-tas':'')+'.json').then(r=>r.json());
+      const [network]=await Promise.all([
+        get('../weights/summer1-tas-512x8.json').then(r=>r.json()),
+        import('../tas-network.js')
+      ]);
+      const rows=globalThis.PolyTrackTASNetwork.toReplayRows(network);
+      return {frames:network.frames,weights:rows.map(row=>row.map(at=>({at})))};
+    }
     Promise.all([
       get('./tracks/official/'+track+'.track').then(r=>r.text()),
-      solo?Promise.resolve(null):get('../weights/'+track+(tas?'-tas':'')+'.json').then(r=>r.json())
+      loadModel()
     ]).then(([code,model])=>{
-      if(model)model.name=tas?'Summer 1 TAS Ghost':'PolyTrack AI Ghost';
+      if(model)model.name=encoded?'Summer 1 TAS · 512×8':tas?'Summer 1 TAS Ghost':'PolyTrack AI Ghost';
       const start=()=>{
         if(!ui.querySelector(':scope > .menu-ui:not(.loading-screen), :scope > .game-ui'))return;
         ready.disconnect();

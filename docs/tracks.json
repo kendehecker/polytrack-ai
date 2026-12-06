@@ -1,18 +1,8 @@
 [
   {
-    "key": "summer1",
-    "frames": 22071,
-    "trials": 986,
-    "rank": {
-      "place": 2,
-      "total": 7709513,
-      "date": "2026-11-06"
-    }
-  },
-  {
     "key": "desert1",
-    "frames": 25160,
-    "trials": 333,
+    "frames": 25148,
+    "trials": 10333,
     "rank": {
       "place": 2,
       "total": 689037,
@@ -21,8 +11,8 @@
   },
   {
     "key": "desert2",
-    "frames": 28255,
-    "trials": 333,
+    "frames": 28218,
+    "trials": 10233,
     "rank": {
       "place": 2,
       "total": 613691,
@@ -31,8 +21,8 @@
   },
   {
     "key": "desert3",
-    "frames": 20297,
-    "trials": 333,
+    "frames": 20275,
+    "trials": 10333,
     "rank": {
       "place": 2,
       "total": 817876,
@@ -41,58 +31,68 @@
   },
   {
     "key": "desert4",
-    "frames": 21769,
-    "trials": 333,
+    "frames": 21764,
+    "trials": 10108,
     "rank": {
-      "place": 5,
+      "place": 4,
       "total": 817059,
       "date": "2026-11-06"
     }
   },
   {
     "key": "desert5",
-    "frames": 29167,
-    "trials": 333,
+    "frames": 29140,
+    "trials": 10333,
     "rank": {
-      "place": 29,
+      "place": 20,
       "total": 700252,
       "date": "2026-11-06"
     }
   },
   {
-    "key": "summer2",
-    "frames": 15270,
-    "trials": 333,
+    "key": "summer1",
+    "frames": 22071,
+    "trials": 15430,
     "rank": {
-      "place": 33,
+      "place": 2,
+      "total": 7709513,
+      "date": "2026-11-06"
+    }
+  },
+  {
+    "key": "summer2",
+    "frames": 15245,
+    "trials": 10383,
+    "rank": {
+      "place": 17,
       "total": 3311820,
       "date": "2026-11-06"
     }
   },
   {
     "key": "summer3",
-    "frames": 20333,
-    "trials": 333,
+    "frames": 20284,
+    "trials": 10383,
     "rank": {
-      "place": 7,
+      "place": 4,
       "total": 3298987,
       "date": "2026-11-06"
     }
   },
   {
     "key": "summer4",
-    "frames": 34292,
-    "trials": 333,
+    "frames": 34276,
+    "trials": 10108,
     "rank": {
-      "place": 17,
+      "place": 13,
       "total": 2431855,
       "date": "2026-11-06"
     }
   },
   {
     "key": "summer5",
-    "frames": 49921,
-    "trials": 333,
+    "frames": 49905,
+    "trials": 10158,
     "rank": {
       "place": 5,
       "total": 1672906,
@@ -101,18 +101,18 @@
   },
   {
     "key": "summer6",
-    "frames": 37230,
-    "trials": 333,
+    "frames": 37207,
+    "trials": 10083,
     "rank": {
-      "place": 27,
+      "place": 23,
       "total": 1429874,
       "date": "2026-11-06"
     }
   },
   {
     "key": "summer7",
-    "frames": 31305,
-    "trials": 333,
+    "frames": 31302,
+    "trials": 10133,
     "rank": {
       "place": 9,
       "total": 858907,
@@ -121,38 +121,38 @@
   },
   {
     "key": "winter1",
-    "frames": 17093,
-    "trials": 333,
+    "frames": 17036,
+    "trials": 10333,
     "rank": {
-      "place": 23,
+      "place": 4,
       "total": 1404077,
       "date": "2026-11-06"
     }
   },
   {
     "key": "winter2",
-    "frames": 26917,
-    "trials": 333,
+    "frames": 26846,
+    "trials": 10108,
     "rank": {
-      "place": 13,
+      "place": 4,
       "total": 1171695,
       "date": "2026-11-06"
     }
   },
   {
     "key": "winter3",
-    "frames": 34674,
-    "trials": 333,
+    "frames": 34658,
+    "trials": 10083,
     "rank": {
-      "place": 5,
+      "place": 4,
       "total": 828750,
       "date": "2026-12-02"
     }
   },
   {
     "key": "winter4",
-    "frames": 19362,
-    "trials": 333,
+    "frames": 19344,
+    "trials": 10083,
     "rank": {
       "place": 3,
       "total": 1005065,
@@ -161,8 +161,8 @@
   },
   {
     "key": "winter5",
-    "frames": 18322,
-    "trials": 333,
+    "frames": 18311,
+    "trials": 10333,
     "rank": {
       "place": 2,
       "total": 932375,
