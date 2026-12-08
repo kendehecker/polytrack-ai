@@ -6,14 +6,16 @@ window.PolyTrackAI={
     const status=document.getElementById('ai-status');
     const parameters=new URLSearchParams(location.search);
     const track=parameters.get('track')||'summer1';
-    if(!/^(summer[1-7]|winter[1-5]|desert[1-5])$/.test(track)){
+    const custom=track==='nordschleife';
+    if(!custom&&!/^(summer[1-7]|winter[1-5]|desert[1-5])$/.test(track)){
       status.textContent='Unknown official track.';
       return;
     }
     const encoded=track==='summer1'&&parameters.get('model')==='tas-512x8';
     const tas=track==='summer1'&&parameters.get('model')==='tas';
     const variant=parameters.get('model');
-    const sensor=track==='summer1'&&['sensor-specialist','sensor-general'].includes(variant);
+    const sensor=(track==='summer1'&&['sensor-specialist','sensor-general'].includes(variant)) ||
+      (custom&&variant==='sensor-specialist');
     const watch=sensor||parameters.get('mode')==='watch';
     const solo=!sensor&&parameters.get('mode')==='solo';
     const menu=new URL('../',location.href);
@@ -57,7 +59,8 @@ window.PolyTrackAI={
     },true);
     async function loadModel(){
       if (solo) return null;
-      if (sensor) return get('../experiments/summer1-'+variant.slice('sensor-'.length)+'.json').then(r=>r.json());
+      if (sensor) return get('../experiments/'+track+'-'+variant.slice('sensor-'.length)+'.json').then(r=>r.json());
+      if (custom) return get('../experiments/nordschleife-tas.json').then(r=>r.json());
       if (!encoded) return get('../weights/'+track+(tas?'-tas':'')+'.json').then(r=>r.json());
       const [network]=await Promise.all([
         get('../weights/summer1-tas-512x8.json').then(r=>r.json()),
@@ -66,11 +69,21 @@ window.PolyTrackAI={
       const rows=globalThis.PolyTrackTASNetwork.toReplayRows(network);
       return {frames:network.frames,weights:rows.map(row=>row.map(at=>({at})))};
     }
+    async function loadTrack(){
+      if(!custom)return get('./tracks/official/'+track+'.track').then(r=>r.text());
+      const source='https://raw.githubusercontent.com/StaticQuasar931/PolyTrack-Lab/35105229e5ac73cdbc470cae34b06e6e3bbad086/extra-tracks/track-data/polytrackcodes/n-rburgring-nordschleife.track';
+      const bytes=await (await get(source)).arrayBuffer();
+      const expected='351b6a82b93b564e8ab31643e4d7a5ce0f6cfe6f2d6939da8c23154201eccccb';
+      const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
+        byte=>byte.toString(16).padStart(2,'0')).join('');
+      if(digest!==expected)throw Error('Nordschleife course version mismatch.');
+      return new TextDecoder().decode(bytes).trim();
+    }
     Promise.all([
-      get('./tracks/official/'+track+'.track').then(r=>r.text()),
+      loadTrack(),
       loadModel()
     ]).then(([code,model])=>{
-      if(model)model.name=sensor?(variant==='sensor-specialist'?'Summer 1 sensor specialist':'General sensor driver'):encoded?'Summer 1 TAS · 512×8':tas?'Summer 1 TAS Ghost':'PolyTrack AI Ghost';
+      if(model)model.name=sensor?(variant==='sensor-specialist'?(custom?'Nordschleife sensor specialist':'Summer 1 sensor specialist'):'General sensor driver'):custom?'Nordschleife TAS':encoded?'Summer 1 TAS · 512×8':tas?'Summer 1 TAS Ghost':'PolyTrack AI Ghost';
       const start=()=>{
         if(!ui.querySelector(':scope > .menu-ui:not(.loading-screen), :scope > .game-ui'))return;
         ready.disconnect();

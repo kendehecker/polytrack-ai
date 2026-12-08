@@ -36,9 +36,9 @@ number or centerline. The general model was trained on 14 official tracks and
 did not finish any of its 18 test courses. The Summer 1 specialist reached
 checkpoint 1.
 
-The local Nordschleife experiment used [007’s community course](https://www.polytrackcodes.com/tracks/n-rburgring-nordschleife).
+The Nordschleife challenge loads [007’s community course](https://www.polytrackcodes.com/tracks/n-rburgring-nordschleife).
 A 96-attempt TAS search improved the archived replay from 3:37.021 to 3:37.019
-in stock physics. The Nordschleife sensor specialist did not finish.
+in stock physics. The site can also show the Nordschleife sensor specialist’s DNF attempt. The game fetches the pinned, verified course code from PolyTrack Lab.
 
 ## Credits and terms
 
