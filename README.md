@@ -23,6 +23,23 @@ After capturing Summer 1 geometry, run `node restore.cjs summer1 --tas` and open
 
 The TAS policy was initialized from [nickita.org’s Summer 1 demonstration](https://github.com/nickita-khylkouski/polytrack-tas/blob/main/runs/summer1/22010-nickita.org.json). The download contains controller weights and attribution. Credit to nickita.org for the source demonstration.
 
+## Completed route search and sensor experiments
+
+The official track release includes all 323,000 route search attempts, 19,000 per course.
+The game replays all 17 resulting checkpoints through stock physics. Summer 1’s
+position-feedback driver and the equation-encoded 512×8 TAS are separate options.
+
+The browser’s **Wheel-sensor experiments** section shows two Summer 1 DNF runs.
+Both were generated with 24 wheel rays, nine nose rays and local car telemetry.
+The sensor policies receive no absolute position, clock, course ID, checkpoint
+number or centerline. The general model was trained on 14 official tracks and
+did not finish any of its 18 test courses. The Summer 1 specialist reached
+checkpoint 1.
+
+The local Nordschleife experiment used [007’s community course](https://www.polytrackcodes.com/tracks/n-rburgring-nordschleife).
+A 96-attempt TAS search improved the archived replay from 3:37.021 to 3:37.019
+in stock physics. The Nordschleife sensor specialist did not finish.
+
 ## Credits and terms
 
 The updated Summer 1 controller was seeded from RedBull’s verified 22.071 s public demonstration and evaluated with the stock physics engine.

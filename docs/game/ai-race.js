@@ -12,8 +12,10 @@ window.PolyTrackAI={
     }
     const encoded=track==='summer1'&&parameters.get('model')==='tas-512x8';
     const tas=track==='summer1'&&parameters.get('model')==='tas';
-    const watch=parameters.get('mode')==='watch';
-    const solo=parameters.get('mode')==='solo';
+    const variant=parameters.get('model');
+    const sensor=track==='summer1'&&['sensor-specialist','sensor-general'].includes(variant);
+    const watch=sensor||parameters.get('mode')==='watch';
+    const solo=!sensor&&parameters.get('mode')==='solo';
     const menu=new URL('../',location.href);
     menu.searchParams.set('track',track);
     const filter=parameters.get('filter');
@@ -55,6 +57,7 @@ window.PolyTrackAI={
     },true);
     async function loadModel(){
       if (solo) return null;
+      if (sensor) return get('../experiments/summer1-'+variant.slice('sensor-'.length)+'.json').then(r=>r.json());
       if (!encoded) return get('../weights/'+track+(tas?'-tas':'')+'.json').then(r=>r.json());
       const [network]=await Promise.all([
         get('../weights/summer1-tas-512x8.json').then(r=>r.json()),
@@ -67,7 +70,7 @@ window.PolyTrackAI={
       get('./tracks/official/'+track+'.track').then(r=>r.text()),
       loadModel()
     ]).then(([code,model])=>{
-      if(model)model.name=encoded?'Summer 1 TAS · 512×8':tas?'Summer 1 TAS Ghost':'PolyTrack AI Ghost';
+      if(model)model.name=sensor?(variant==='sensor-specialist'?'Summer 1 sensor specialist':'General sensor driver'):encoded?'Summer 1 TAS · 512×8':tas?'Summer 1 TAS Ghost':'PolyTrack AI Ghost';
       const start=()=>{
         if(!ui.querySelector(':scope > .menu-ui:not(.loading-screen), :scope > .game-ui'))return;
         ready.disconnect();
@@ -75,7 +78,9 @@ window.PolyTrackAI={
           try{
             api.race(code,model,watch,solo);
             launched=true;
-            status.textContent=solo?'Solo practice':model.name+' · '+(model.frames/1000).toFixed(3)+' s';
+            status.textContent=solo?'Solo practice':sensor
+              ? model.name+' · DNF · Checkpoint '+model.checkpoint
+              : model.name+' · '+(model.frames/1000).toFixed(3)+' s';
             controls.dataset.ready='true';
           }catch(error){status.textContent=error.message;}
         },650);
